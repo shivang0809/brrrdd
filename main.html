@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Scraper Dashboard</title>
+    <!-- We use PapaParse to easily read the CSV file using JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #f4f6f8; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        h1 { 
+            color: #2557a7; 
+            text-align: center; 
+        }
+        .job-card { 
+            background: white; 
+            padding: 20px; 
+            margin: 15px auto; 
+            max-width: 800px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            border-left: 5px solid #2557a7;
+        }
+        .job-title { 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            color: #333; 
+        }
+        .company { 
+            color: #666; 
+            font-style: italic; 
+            margin-bottom: 10px; 
+        }
+        .location { 
+            color: #444; 
+            font-size: 0.9em; 
+            margin-bottom: 15px; 
+        }
+        .apply-btn { 
+            display: inline-block; 
+            background: #2557a7; 
+            color: white; 
+            padding: 10px 15px; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            font-weight: bold;
+        }
+        .apply-btn:hover { 
+            background: #1a3e7a; 
+        }
+        .message { 
+            text-align: center; 
+            color: #888; 
+            margin-top: 50px; 
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Recent LinkedIn Job Postings</h1>
+    
+    <div id="job-container">
+        <h2 class="message" id="status-message">Loading jobs... Make sure your CSV file is uploaded to GitHub!</h2>
+    </div>
+
+    <script>
+        // --- IMPORTANT: Change this to match the exact name of your CSV file! ---
+        const csvFilename = "linkedin_jobs_junior_developer_Belgium_Netherlands_all_all_24h.csv";
+
+        Papa.parse(csvFilename, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                const jobs = results.data;
+                const container = document.getElementById('job-container');
+                const statusMessage = document.getElementById('status-message');
+
+                // Clear the loading message
+                container.innerHTML = ''; 
+
+                if (jobs.length === 0) {
+                    container.innerHTML = '<h2 class="message">No jobs found in the CSV.</h2>';
+                    return;
+                }
+
+                // Loop through the CSV data and create HTML for each job
+                jobs.forEach(job => {
+                    // Safety check in case of empty rows
+                    if (!job.job_title) return; 
+
+                    const card = document.createElement('div');
+                    card.className = 'job-card';
+                    card.innerHTML = `
+                        <div class="job-title">${job.job_title}</div>
+                        <div class="company">${job.company_name}</div>
+                        <div class="location">📍 ${job.location} (${job.country})</div>
+                        <p><strong>Posted:</strong> ${job.posted}</p>
+                        <a href="${job.job_url}" class="apply-btn" target="_blank">View on LinkedIn</a>
+                    `;
+                    container.appendChild(card);
+                });
+            },
+            error: function(err) {
+                document.getElementById('job-container').innerHTML = 
+                    `<h2 class="message">Error loading CSV: <strong>${csvFilename}</strong>.<br>Did you remember to upload it to GitHub in the same folder as this HTML file?</h2>`;
+                console.error("PapaParse error:", err);
+            }
+        });
+    </script>
+
+</body>
+</html>
